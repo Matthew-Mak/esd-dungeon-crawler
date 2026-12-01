@@ -1,0 +1,26 @@
+# build output
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+build/
+Debug/
+Release/
+
+# host test binaries
+*.exe
+*.out
+
+# editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# python
+__pycache__/
+*.pyc
