@@ -1,7 +1,10 @@
-# CRYPT-13: a pocket dungeon crawler (working title)
-
+# Turn-based Dungeon Crawler
 SOC3050 ARM Edition, final project, Track A (Game).
-Author: <your name>, <student ID>
+Team Axiom: 
+MAKOVTESKIY MATVEY, U2310152
+KASIMOV TAKHIR, U2310135
+ISMAILOV DAMIR, U2310104
+BIYNAZOVA MALIKA, U2310058
 
 A very small turn-based dungeon crawler for the STM32 Nucleo-C031C6 app board
 (128x64 monochrome OLED, joystick, two buttons, knob, buzzer), simulated in Wokwi.
