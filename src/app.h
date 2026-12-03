@@ -33,7 +33,7 @@
 #include <stdint.h>
 #include "pad.h"
 
-#define APP_NAME       "steer"     /* printed in the banner and $APP frames  */
+#define APP_NAME       "dungeon"   /* printed in the banner and $APP frames  */
 #define APP_PERIOD_MS  20u         /* app_step() rate: 50 Hz                 */
 
 void app_init(uint32_t seed);
@@ -44,14 +44,33 @@ int  app_telemetry(char *body, size_t n);
 /* ---- provided BY THE PLATFORM, called by the app ------------------------ */
 void app_sound(uint32_t hz, uint32_t ms);     /* a tone; returns at once     */
 
+/* ---- the game's numbers, shared with app.c, the tests and the HUD ------- */
+#define MAP_W        16u       /* 16 x 7 tiles of 8 x 8 px = 128 x 56 px     */
+#define MAP_H        7u        /* the top 8 px row is the HUD                */
+#define N_FLOORS     3u
+#define MAX_ENEMIES  6u
+#define HP_MAX       10u
+#define POTION_MAX   3u
+
+enum { ST_PLAY = 0, ST_DEAD = 1, ST_WON = 2 };
+
+typedef struct { uint8_t x, y, hp; } enemy_t;       /* hp 0 = dead           */
+
 /* ---- read-only views for tests and the shell ---------------------------- */
 typedef struct {
-    int32_t  x, y;          /* ball position, 1/256 px (Q8 fixed point)     */
-    int32_t  vx, vy;        /* velocity, 1/256 px per step                  */
-    int32_t  tx, ty;        /* target, whole pixels                         */
-    uint32_t score, wall_hits, time_ms;
+    char     tiles[MAP_H][MAP_W];   /* '#' wall, '.' floor, '>' stairs, 'p' potion */
+    enemy_t  enemy[MAX_ENEMIES];
+    uint8_t  n_enemies;
+    uint8_t  px, py;                /* player tile                           */
+    uint8_t  hp, potions, floor;    /* floor 0..N_FLOORS-1                   */
+    uint8_t  status;                /* ST_PLAY, ST_DEAD or ST_WON            */
+    uint32_t kills, turns, time_ms;
 } app_state_t;
 
 const app_state_t *app_state(void);
+
+/* Jump to a floor with the player's current hp.  The stairs use it; the host
+ * tests use it to play each floor on its own. */
+void app_goto_floor(uint8_t floor);
 
 #endif
