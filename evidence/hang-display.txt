@@ -1,0 +1,14 @@
+hang display - Wokwi + station, 2026-12-07
+(transcribed from the station console screenshot; the station showed
+"no $DUNG for 122 s", watchdog 0.0 /s, and nothing more arrived in about 3 min)
+
+$SYS,12002,898,24149,0,2064,47*58
+> hang display
+hang: display - watch `health`, LD4 and the screen
+health: NOT feeding the watchdog - missing: display (IWDG resets within 1000 ms on silicon)
+$SYS,14002,950,28332,0,2064,50*52
+health: no IWDG reset after 1500 ms - no hardware watchdog here? NVIC_SystemReset()
+
+=== SOC3050 lesson 19 - Final Project template, app "dungeon" ===
+  reset    : none recorded - a simulator, most likely (CSR2 0x00000000)
+[no further output: the "pad :" line and the rest of the banner never arrived]
