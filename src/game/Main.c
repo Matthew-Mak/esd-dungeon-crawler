@@ -241,8 +241,10 @@ static void task_display(void *arg)
         fault_point(T_DISPLAY);
 
         os_mutex_lock(&app_lock);
-        oled_clear();
-        app_draw();
+        if (app_take_dirty()) {          /* redraw only when the picture changed */
+            oled_clear();
+            app_draw();
+        }
         os_mutex_unlock(&app_lock);
 
         if (oled_ok) {

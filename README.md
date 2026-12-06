@@ -23,7 +23,7 @@ You fight your way down three floors, drink potions, and try not to die.
 ## Scope
 
 - **MVP:** one hand-made 16x8 floor, move and bump-attack, one chasing enemy type, HP display, game over and restart.
-- **Target:** three hand-made floors with stairs, potions (carry up to 3, +4 hp each), buzzer sounds, damage rolled from a seeded PRNG, `$APP` telemetry.
+- **Target:** three hand-made floors with stairs, potions (carry up to 3, +4 hp each), buzzer sounds, damage rolled from a seeded PRNG, `$DUNG` telemetry.
 - **Stretch:** random floors, fog of war, a boss.
 
 ## Requirements
@@ -32,7 +32,7 @@ You fight your way down three floors, drink potions, and try not to die.
 | - | ----------- | ----- | -------- | ---- |
 | 1 | Input-to-pixel latency, worst case | <= 120 ms | | |
 | 2 | Host fuzz, 1 h random input (180,000 steps): escapes from the grid / assertion failures | 0 | | |
-| 3 | Determinism: same seed and inputs give an identical `$APP` line | identical | | |
+| 3 | Determinism: same seed and inputs give an identical `$DUNG` line | identical | | |
 | 4 | Every floor has reachable stairs and a bot clears each one | 3 of 3 | | |
 | 5 | `stats` after 30 s of play: `over` column; stack usage | 0; <= 75 % | | |
 

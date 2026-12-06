@@ -69,6 +69,11 @@ typedef struct {
 
 const app_state_t *app_state(void);
 
+/* 1 if what app_draw() would show differs from the last time this returned 1
+ * (and the first time).  The display task redraws only then, so a screen that
+ * has not changed costs no I2C traffic.  Call it under app_lock. */
+int app_take_dirty(void);
+
 /* Jump to a floor with the player's current hp.  The stairs use it; the host
  * tests use it to play each floor on its own. */
 void app_goto_floor(uint8_t floor);
