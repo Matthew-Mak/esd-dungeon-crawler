@@ -1,0 +1,10 @@
+over the last 301421 ms:
+task     pri  cpu%   stack used/size   period  runs  resp avg/max us  late  over
+input      5   0.0    32/160   words   10 ms 30142    229/248       0 ms    0
+app        4   0.0    32/256   words   20 ms 15071    141/38965    19 ms    1
+telem      3   2.3   164/288   words  100 ms  3014   2628/5147      0 ms    0
+display    2   8.6   166/224   words   50 ms  6028   4859/44507   123 ms    0
+health     1   0.0    46/256   words
+shell      1   0.0   156/320   words
+idle       0  89.0    16/64    words
+switches 592268, i2c errors 0, oled 2064 bytes in 6029 flushes, uart tx waits 1567, rx dropped 0
