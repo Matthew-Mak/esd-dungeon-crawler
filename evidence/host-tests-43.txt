@@ -1,0 +1,72 @@
+host tests for app "dungeon" and the health monitor
+
+[1] movement: one push = one step, walls cost nothing, a held stick is one step
+  PASS  start on floor 1 at (1,1)
+  PASS  walking into a wall: still (1,1), 0 turns used
+  PASS  one push right: (2,1), 1 turn
+  PASS  stick held for 10 steps (200 ms): moved once, x = 3
+  PASS  up into the top wall: y = 1
+  PASS  one push down (stick down = screen down): y = 2
+
+[2] combat: bump to attack, enemies hit back, death and restart
+  PASS  1-hp enemy killed by one bump: kills 1, player stayed at x=1, hp 10
+  PASS  9-hp enemy after one hit: hp 7 (a hit does 1 or 2)
+  PASS  it hit back: player hp 8 of 10
+  PASS  hero at 1 hp waits next to an enemy: status 1, hp 0
+  PASS  the dead do not move: turns still 1
+  PASS  B restarts: hp 10, floor 1
+
+[3] items: potions are picked up (max 3), drunk (+4, max 10 hp)
+  PASS  stepped on the potion: 1 carried, tile now '.'
+  PASS  bag full: potion stays on the floor
+  PASS  drink at 5 hp: hp 9, 1 potion left, 1 turn
+  PASS  drink at 9 hp: capped at 10, hp 10
+  PASS  no potion, no turn used
+
+[4] floors: stairs lead down, the last ones win, every stairs tile is reachable
+  PASS  stairs on floor 1: now floor 2 with 3 enemies
+  PASS  stairs on the last floor: status 2 (2 = won)
+        floor 1: stairs 17 steps from the start
+        floor 2: stairs 21 steps from the start
+        floor 3: stairs 16 steps from the start
+  PASS  stairs reachable from the start on 3 of 3 floors
+
+[5] the bot: can a sensible player clear each floor?  (100 seeded games per floor)
+  PASS  floor 1 cleared in 100 of 100 games (limit 90), slowest 41 steps = 820 ms
+  PASS  floor 2 cleared in 96 of 100 games (limit 90), slowest 118 steps = 2360 ms
+  PASS  floor 3 cleared in 100 of 100 games (limit 90), slowest 60 steps = 1200 ms
+  PASS  whole game, floor 1 to the exit: bot won 77 of 100 games (limit 30)
+
+[6] fuzz: one hour of random controls - does the state ever go wrong?
+  PASS  180000 steps (3600 s of play): 0 rule violations (6 deaths, 4 wins, 10 restarts)
+
+[7] determinism: same seed + same inputs = same game?
+  PASS  run 1 "DUNG,307060,10,1,6,3,8,0,0"  run 2 "DUNG,307060,10,1,6,3,8,0,0"
+
+[8] drawing: is everything where the state says, and what does a frame cost?
+  PASS  hero tile lit 1, wall lit 1, empty floor lit 0, 152 HUD pixels lit
+  PASS  death screen: box edge lit 1, dead hero not drawn (lit 0)
+  PASS  first frame 1088 bytes on the bus = 24480 us at 400 kHz
+        a still frame re-sends 1088 bytes = 24480 us (every page that had pixels is re-sent)
+
+[8b] redraw only on change: an unchanged screen must cost no I2C traffic
+  PASS  first call after init: draw
+  PASS  nothing changed: no redraw
+  PASS  two idle steps: still no redraw
+  PASS  after a move: redraw
+  PASS  and then quiet again
+  PASS  moving back: redraw
+  PASS  a bump into a wall changes nothing: no redraw
+  PASS  100 display passes on an unchanged screen: 0 bytes on the bus
+
+[9] telemetry: does the longest frame fit the 80-byte buffer?
+  PASS  longest $DUNG body 27 bytes: "DUNG,287880,3,1,1,2,5,0,0"
+
+[10] health: does the watchdog logic feed, starve and force at the right times?
+  PASS  all beating: verdict 0, 4 feeds in 1 s
+  PASS  missing bitmap 0x04 (expected 0x04: display)
+  PASS  first starved check at 1250 ms (hang at 1000 ms)
+  PASS  software reset forced at 2500 ms = 1500 ms after the last feed (limit 1500)
+  PASS  one beat each in a window is enough to feed
+
+43 checks, 0 failed
