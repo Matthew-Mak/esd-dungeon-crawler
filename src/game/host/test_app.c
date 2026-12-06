@@ -435,6 +435,36 @@ static void test_draw(void)
            (unsigned long)still, (unsigned long)(still * 45u / 2u));
 }
 
+static void test_dirty(void)
+{
+    printf("\n[8b] redraw only on change: an unchanged screen must cost no I2C traffic\n");
+    app_init(3);
+    CHECK(app_take_dirty() == 1, "first call after init: draw");
+    CHECK(app_take_dirty() == 0, "nothing changed: no redraw");
+    idle_step(); idle_step();
+    CHECK(app_take_dirty() == 0, "two idle steps: still no redraw");
+    push(1, 0);
+    CHECK(app_take_dirty() == 1, "after a move: redraw");
+    CHECK(app_take_dirty() == 0, "and then quiet again");
+    push(-1, 0);                                          /* back to (1,1)       */
+    CHECK(app_take_dirty() == 1, "moving back: redraw");
+    push(-1, 0);                                          /* (0,1) is wall: nothing changes */
+    CHECK(app_take_dirty() == 0, "a bump into a wall changes nothing: no redraw");
+
+    /* what the display task does: redraw only when asked, then flush */
+    app_init(3);
+    oled_clear(); app_draw(); oled_flush();
+    (void)app_take_dirty();
+    i2c_bytes = 0;
+    for (int i = 0; i < 100; i++) {
+        idle_step();
+        if (app_take_dirty()) { oled_clear(); app_draw(); }
+        oled_flush();
+    }
+    CHECK(i2c_bytes == 0u, "100 display passes on an unchanged screen: %lu bytes on the bus",
+          (unsigned long)i2c_bytes);
+}
+
 static void test_telemetry(void)
 {
     printf("\n[9] telemetry: does the longest frame fit the 80-byte buffer?\n");
@@ -448,7 +478,7 @@ static void test_telemetry(void)
         int n = app_telemetry(body, sizeof body);
         if (n > longest) { longest = n; }
     }
-    CHECK(longest < (int)sizeof body, "longest $APP body %d bytes: \"%s\"", longest, body);
+    CHECK(longest < (int)sizeof body, "longest $DUNG body %d bytes: \"%s\"", longest, body);
 }
 
 static void test_health(void)
@@ -506,9 +536,9 @@ int main(void)
     test_fuzz();
     test_determinism();
     test_draw();
+    test_dirty();
     test_telemetry();
     test_health();
     printf("\n%d checks, %d failed\n", checks, failures);
     return failures ? 1 : 0;
 }
- 

@@ -66,6 +66,8 @@ static const char *const FLOORS[N_FLOORS][MAP_H] = {
 static app_state_t s;
 static uint32_t    rng;                  /* xorshift32 state - never 0       */
 static uint8_t     held;                 /* stick direction already used     */
+static uint32_t    drawn_sig;            /* hash of the picture last drawn   */
+static uint8_t     have_sig;             /* drawn_sig is valid               */
 
 static uint32_t rand32(void)
 {
@@ -118,6 +120,7 @@ void app_init(uint32_t seed)
     s.status = ST_PLAY;
     s.kills = s.turns = s.time_ms = 0;
     held = 0;
+    have_sig = 0;                         /* repaint after a restart       */
     load_floor(0);
 }
 
@@ -273,6 +276,34 @@ void app_step(uint32_t dt_ms, const pad_t *pad)
     }
 }
 
+/* ---- "did the picture change?" -------------------------------------------
+ * The display task asks this before it clears and redraws.  oled_clear()
+ * marks every page that holds pixels as dirty, so redrawing an unchanged
+ * screen resends the whole 1 KB frame over I2C - twenty times a second, for a
+ * game that changes only when somebody moves.  That is far more bus time than
+ * the display task has, and the shell and health tasks below it never run.
+ * So: hash everything app_draw() shows, and redraw only when the hash moves. */
+static uint32_t picture_signature(void)
+{
+    uint32_t h = 2166136261u;                       /* FNV-1a over what is shown */
+#define MIX(v) (h = (h ^ (uint32_t)(v)) * 16777619u)
+    MIX(s.px); MIX(s.py); MIX(s.hp); MIX(s.potions); MIX(s.floor); MIX(s.status);
+    MIX(s.kills); MIX(s.n_enemies);
+    for (uint8_t i = 0; i < s.n_enemies; i++) { MIX(s.enemy[i].x); MIX(s.enemy[i].y); MIX(s.enemy[i].hp); }
+    for (uint8_t y = 0; y < MAP_H; y++) { for (uint8_t x = 0; x < MAP_W; x++) { MIX(s.tiles[y][x]); } }
+#undef MIX
+    return h;
+}
+
+int app_take_dirty(void)
+{
+    uint32_t sig = picture_signature();
+    if (have_sig && sig == drawn_sig) { return 0; }
+    drawn_sig = sig;
+    have_sig = 1;
+    return 1;
+}
+
 /* ---- drawing: a read-only view ------------------------------------------ */
 static void draw_tile(int col, int row, char t)
 {
@@ -331,8 +362,12 @@ void app_draw(void)
 
 int app_telemetry(char *body, size_t n)
 {
-    /* APP,<ms>,<x>,<y>,<hp>,<floor>,<kills> - six integers, like steer's  */
-    return snprintf(body, n, "APP,%lu,%u,%u,%u,%u,%lu",
+    /* DUNG,<ms>,<x>,<y>,<hp>,<floor>,<kills>,<potions>,<status>
+     * status: 0 playing, 1 dead, 2 won.  The station's views/l19_dungeon.py
+     * reads exactly this; its own frame name keeps the lesson-19 steer view
+     * from claiming it. */
+    return snprintf(body, n, "DUNG,%lu,%u,%u,%u,%u,%lu,%u,%u",
                     (unsigned long)s.time_ms, (unsigned)s.px, (unsigned)s.py,
-                    (unsigned)s.hp, (unsigned)s.floor + 1u, (unsigned long)s.kills);
+                    (unsigned)s.hp, (unsigned)s.floor + 1u, (unsigned long)s.kills,
+                    (unsigned)s.potions, (unsigned)s.status);
 }

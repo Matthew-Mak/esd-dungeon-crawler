@@ -45,10 +45,10 @@ def ints(f, n):
 
 class Final(View):
     name = "final"
-    title = "Lesson 19 - final project: app and health"
+    title = "Turn-based Dungeon Crawler"
     frames = ("APP", "SYS")
-    help = "arrows = stick, a = brake, b = restart, 1-5 = knob gain;  shell: stats, health, quiet, loud"
-
+    help = "arrows = move / attack, a = drink potion, b = wait (restart after game over);  shell: stats, health, quiet, loud"
+    
     def __init__(self, canvas, station):
         super().__init__(canvas, station)
         # the app
